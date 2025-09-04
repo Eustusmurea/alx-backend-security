@@ -9,8 +9,9 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-
+import os
 from pathlib import Path
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'ip_tracking',
+    
 ]
 
 MIDDLEWARE = [
@@ -67,6 +69,31 @@ TEMPLATES = [
         },
     },
 ]
+
+# GeoIP2 configuration
+GEOIP_PATH = os.path.join(BASE_DIR, 'GeoLite2-City.mmdb')
+
+# Redis cache configuration
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': 'redis://127.0.0.1:6379/1',
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        }
+    }
+}
+
+# Rate limiting configuration
+RATELIMIT_CACHE_BACKEND = 'default'  # Use the default Redis cache
+RATELIMIT_ENABLE = True
+
+# Static files (for admin interface)
+STATIC_URL = '/static/'
+
+# Celery settings
+CELERY_BROKER_URL = "redis://localhost:6379/0"
+CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
 
 WSGI_APPLICATION = 'backend_security.wsgi.application'
 
